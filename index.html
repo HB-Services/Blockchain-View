@@ -75,11 +75,10 @@ button:hover{border-color:#8b949e}
 <button class="btn-d" onclick="stopKangaroo()">STOP</button>
 <button onclick="flushBatchNow()">CHECK QUEUE</button>
 <button onclick="retryFailed()">RETRY FAILED</button>
-<button class="btn-v" onclick="verifySystem()"> VERIFY</button>
-<span id="status" style="align-self:center;color:#6a737d">idle</span>
+<button class="btn-v" onclick="verifySystem()">✓ VERIFY</button>
 </div>
 <div id="verifyPanel" class="vpanel">
-<b style="color:#3fb950"> VERIFY - فحص دقة النظام (3 عناوين معروفة)</b><br>
+<b style="color:#3fb950"> VERIFY</b><br>
 <div id="verifyList">...</div>
 <div style="margin-top:6px"><button class="mini" onclick="document.getElementById('verifyPanel').classList.remove('show')">CLOSE</button></div>
 </div>
@@ -259,7 +258,7 @@ async function verifySystem(){
       +"<b>"+t.name+"</b><br>"
       +"<span style='color:#8b949e'>"+t.addr+"</span><br>"
       +"mempool: <b>"+btc+"</b> | expected: "+t.expect+" → "
-      +(ok ? "<b style='color:#3fb950'>✅ VERIFIED - حقيقي من البلوكشين</b>" : "<b style='color:#da3633'>⚠️ ERR - عاود بعد 10s</b>")
+      +(ok ? "<b style='color:#3fb950'>✅ VERIFIED </b>" : "<b style='color:#da3633'>⚠️ ERR -10s</b>")
       +"</div>";
   }
   html+="<div style='color:#6a737d;margin-top:6px'>blockchain.info/q محظور في المعاينة (CORS)، لهذا نتحققو بـ mempool فقط.</div>";
