@@ -141,7 +141,7 @@ let cache=new Map(), queue=[], active=0, checked=0, found=0, failed=[];
 let fundedList=[], fundedView=false, selectedStep=-1;
 let lastCheckedMark=0, lastCheckedTime=Date.now();
 let upstashOk=false;
-// ✅ FIX: بلا span تاع status قدام VERIFY - المعلومة تبقى غير في سطر LOG
+//  FIX: بلا span تاع status قدام VERIFY - المعلومة تبقى غير في سطر LOG
 function setStatus(t){ let el=document.getElementById('status'); if(el) el.textContent=t; }
 function updQ(){
   document.getElementById('sQueued').textContent=queue.length;
@@ -255,7 +255,7 @@ async function verifySystem(){
       +"<b>"+t.name+"</b><br>"
       +"<span style='color:#8b949e'>"+t.addr+"</span><br>"
       +"mempool: <b>"+btc+"</b> | expected: "+t.expect+" → "
-      +(ok ? "<b style='color:#3fb950'>✅VERIFIED</b>" : "<b style='color:#da3633'>⚠️ERR-10s</b>")
+      +(ok ? "<b style='color:#3fb950'>VERIFIED</b>" : "<b style='color:#da3633'>ERR-10s</b>")
       +"</div>";
   }
   html+="<div style='color:#6a737d;margin-top:6px'>blockchain.info/q  (CORS)، mempool.</div>";
