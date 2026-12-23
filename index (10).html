@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KANGAROO</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:ui-monospace,Menlo,Consolas,monospace;margin:0;background:#08090a;color:#c8cdd0;font-size:11px}
+.h{padding:8px 10px;border-bottom:1px solid #1f2328;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#08090a;z-index:10}
+.h b{font-size:12px;color:#fff;letter-spacing:1px}
+.h span{font-size:10px;color:#6a737d}
+.c{max-width:980px;margin:auto;padding:8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+input[type=text]{flex:1;min-width:160px;background:#0d1117;border:1px solid #21262d;color:#e6edf3;padding:7px 8px;border-radius:6px;font-size:11px;font-family:inherit}
+input[type=range]{width:100%;accent-color:#f7931a}
+button{background:#161b22;border:1px solid #30363d;color:#e6edf3;padding:7px 12px;border-radius:6px;font-size:11px;cursor:pointer;font-family:inherit}
+button:hover{border-color:#8b949e}
+.btn-p{background:#f7931a;border-color:#f7931a;color:#000;font-weight:700}
+.btn-d{background:#da3633;border-color:#da3633;color:#fff}
+.btn-v{background:#238636;border-color:#238636;color:#fff;font-weight:700}
+.k{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.k>div{background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:8px;text-align:center}
+.k b{display:block;font-size:14px;color:#fff}
+.k span{font-size:9px;color:#6a737d}
+.k>div.funded{cursor:pointer;transition:.15s}
+.k>div.funded.off{opacity:.45;cursor:default}
+.k>div.funded.on{border-color:#238636;background:#0a2a16;box-shadow:0 0 0 1px #238636,0 0 14px rgba(35,134,54,.35)}
+.k>div.funded.on b{color:#3fb950}
+.k>div.funded.active{outline:1px solid #3fb950}
+.card{background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:8px;font-size:11px;word-break:break-all;direction:ltr;text-align:left;min-height:52px}
+.logwrap{display:flex;gap:4px;align-items:stretch;height:52vh}
+#log{flex:1;height:100%;overflow:auto;background:#0d1117;border:1px solid #21262d;border-radius:6px;padding:6px;scrollbar-width:thin;scrollbar-color:#30363d transparent}
+#log::-webkit-scrollbar{width:4px}
+#log::-webkit-scrollbar-thumb{background:#30363d;border-radius:4px}
+.vbar{width:22px;height:100%;flex-shrink:0;background:#0d1117;border:1px solid #21262d;border-radius:6px;display:flex;flex-direction:column;align-items:center;padding:5px 2px;gap:2px;overflow:hidden}
+.vbar button{padding:0;width:16px;height:14px;line-height:14px;font-size:9px;background:transparent;border:0;color:#8b949e;cursor:pointer;flex-shrink:0}
+.vbar button:hover{color:#fff}
+#logPos{font-size:8px;color:#6a737d;flex-shrink:0;line-height:1}
+#logSlider{writing-mode:vertical-lr;direction:ltr;width:14px;flex:1;min-height:0;accent-color:#f7931a;cursor:pointer;appearance:slider-vertical}
+.it{border-bottom:1px solid #161b22;padding:6px 4px;font-size:10px;direction:ltr;text-align:left;line-height:1.6;word-break:break-all;cursor:pointer}
+.it .p{color:#e3b341}.it .a{color:#2fbc8a}.it .w{color:#bc8cff}.it .b{color:#6a737d}
+.it.hit{background:#0a2a16;border:1px solid #238636;border-radius:4px}
+.it.sel{outline:1px solid #f7931a}
+.lbl{font-size:10px;color:#6a737d;margin:6px 0 3px}
+.fpanel{background:#0a2a16;border:1px solid #238636;border-radius:6px;padding:8px;margin:8px 0;display:none}
+.fpanel.show{display:block}
+.vpanel{background:#0d1117;border:1px solid #238636;border-radius:6px;padding:8px;margin:8px 0;display:none;font-size:10px;direction:ltr;text-align:left;line-height:1.7;word-break:break-all}
+.vpanel.show{display:block}
+.fitem{background:#08090a;border:1px solid #238636;border-radius:6px;padding:8px;margin:6px 0;font-size:10px;direction:ltr;text-align:left;line-height:1.7;word-break:break-all}
+.mini{padding:4px 8px;font-size:10px}
+.upstash{font-size:9px;color:#6a737d}
+.upstash.on{color:#3fb950}
+</style>
+</head>
+<body>
+<div class="h"><b>KANGAROO <span style="color:#f7931a">●</span></b><span>bulk 100 / req • VERIFIED • UPSTASH • V30.1 FINAL</span></div>
+<div class="c">
+<div class="k">
+<div id="fundedCard" class="funded off" onclick="toggleFunded()"><b id="sFound" style="color:#3fb950">0</b><span>FUNDED • VIEW</span></div>
+<div><b id="sSteps">0</b><span>KEYS</span></div>
+<div><b id="sSaved">0</b><span>SAVED</span></div>
+<div><b id="sChecked">0</b><span>CHECKED</span></div>
+<div><b id="sQueued">0</b><span>QUEUED</span></div>
+</div>
+<div class="row">
+<input type="text" id="search" placeholder="search address / wif / priv">
+<button onclick="searchInBox()">SEARCH</button>
+<button onclick="exportLog()">EXPORT</button>
+</div>
+<div class="lbl">RANGE 2^<span id="rangeVal">40</span> &nbsp; <span id="rangeHex"></span> &nbsp; • &nbsp; <span id="upstashStatus" class="upstash">UPSTASH: checking...</span></div>
+<input type="range" id="bitsSlider" min="10" max="256" value="40" oninput="updateSlider()">
+<div class="row" style="margin-top:8px">
+<button class="btn-p" id="btnStart" onclick="startKangaroo()">START</button>
+<button class="btn-d" onclick="stopKangaroo()">STOP</button>
+<button onclick="flushBatchNow()">CHECK QUEUE</button>
+<button onclick="retryFailed()">RETRY FAILED</button>
+<button class="btn-v" onclick="verifySystem()"> VERIFY</button>
+<span id="status" style="align-self:center;color:#6a737d">idle</span>
+</div>
+<div id="verifyPanel" class="vpanel">
+<b style="color:#3fb950"> VERIFY - فحص دقة النظام (3 عناوين معروفة)</b><br>
+<div id="verifyList">...</div>
+<div style="margin-top:6px"><button class="mini" onclick="document.getElementById('verifyPanel').classList.remove('show')">CLOSE</button></div>
+</div>
+<div id="fundedPanel" class="fpanel">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<b style="color:#3fb950;font-size:11px">FUNDED • <span id="fundedCount">0</span></b>
+<div><button class="mini" onclick="exportFunded()">EXPORT FUNDED</button><button class="mini" onclick="toggleFunded()">CLOSE</button></div>
+</div>
+<div id="fundedList"></div>
+</div>
+<div id="foundBox"></div>
+<div id="lastCard" class="card">—</div>
+<div class="lbl">LOG • <span id="logCount">0</span> • <span id="queueInfo">queue 0</span> • <span id="viewMode">ALL</span> • <span id="speedInfo">0/s</span></div>
+<div class="logwrap">
+<div id="log"></div>
+<div class="vbar">
+<button onclick="logToTop()">▲</button>
+<span id="logPos">TOP</span>
+<input type="range" id="logSlider" min="0" max="1000" value="0" oninput="logSliderMove(this.value)">
+<button onclick="logToBottom()">▼</button>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
+<script>
+const B58="123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function bytesToHex(b){return Array.from(b).map(x=>x.toString(16).padStart(2,'0')).join('');}
+function hexToBytes(h){const b=[];for(let i=0;i<h.length;i+=2)b.push(parseInt(h.substr(i,2),16));return new Uint8Array(b);}
+function sha256Hex(s){return CryptoJS.SHA256(CryptoJS.enc.Hex.parse(s)).toString(CryptoJS.enc.Hex);}
+function ripemd160Hex(s){return CryptoJS.RIPEMD160(CryptoJS.enc.Hex.parse(s)).toString(CryptoJS.enc.Hex);}
+function b58e(bytes){let n=BigInt('0x'+bytesToHex(bytes));let o="";while(n>0n){let r=n%58n;n=n/58n;o=B58[Number(r)]+o;}for(let i=0;i<bytes.length&&bytes[i]===0;i++)o="1"+o;return o;}
+function b58d(s){let n=0n;for(let c of s)n=n*58n+BigInt(B58.indexOf(c));let h=n.toString(16);if(h.length%2)h='0'+h;let b=[];for(let i=0;i<h.length;i+=2)b.push(parseInt(h.substr(i,2),16));let p=0;for(let c of s){if(c==='1')p++;else break;}return new Uint8Array([...Array(p).fill(0),...b]);}
+const P=BigInt('0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F');
+const G={x:BigInt('0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798'),y:BigInt('0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8')};
+function mod(a,m){let r=a%m;return r>=0n?r:m+r;}
+function inv(a,m){let lm=1n,hm=0n,low=mod(a,m),high=m;while(low>1n){let r=high/low;let nm=hm-lm*r;let nw=high-low*r;hm=lm;lm=nm;high=low;low=nw;}return mod(lm,m);}
+function addP(p,q){if(!p)return q;if(!q)return p;let l;if(p.x===q.x&&p.y===q.y)l=mod((3n*p.x*p.x)*inv(2n*p.y,P),P);else l=mod((q.y-p.y)*inv(q.x-p.x,P),P);let xr=mod(l*l-p.x-q.x,P);let yr=mod(l*(p.x-xr)-p.y,P);return{x:xr,y:yr};}
+function mulP(k,pt){let r=null,a=pt;while(k>0n){if(k&1n)r=addP(r,a);a=addP(a,a);k>>=1n;}return r;}
+function keyFromPoint(priv,pt){
+  let ph=priv.toString(16).padStart(64,'0');
+  let pub=(pt.y%2n===0n?'02':'03')+pt.x.toString(16).padStart(64,'0');
+  let h160=ripemd160Hex(sha256Hex(pub));
+  let pl="00"+h160, ch=sha256Hex(sha256Hex(pl));
+  let addr=b58e(hexToBytes(pl+ch.slice(0,8)));
+  let ext="80"+ph+"01", ch2=sha256Hex(sha256Hex(ext));
+  let wif=b58e(hexToBytes(ext+ch2.slice(0,8)));
+  return{address:addr,wif,privHex:ph,privInt:priv.toString()};
+}
+function wifOk(it){
+  try{
+    let d=b58d(it.wif); if(d.length!==38) return false;
+    let pl=d.slice(0,34), ch=d.slice(34);
+    let h1=CryptoJS.SHA256(CryptoJS.lib.WordArray.create(pl)), h2=CryptoJS.SHA256(h1), hx=h2.toString(CryptoJS.enc.Hex);
+    for(let i=0;i<4;i++) if(parseInt(hx.substr(i*2,2),16)!==ch[i]) return false;
+    if(pl[0]!==0x80||pl[33]!==0x01) return false;
+    return bytesToHex(pl.slice(1,33)).toLowerCase()===it.privHex.toLowerCase();
+  }catch(e){return false;}
+}
+let cache=new Map(), queue=[], active=0, checked=0, found=0, failed=[];
+let fundedList=[], fundedView=false, selectedStep=-1;
+let lastCheckedMark=0, lastCheckedTime=Date.now();
+let upstashOk=false;
+function updQ(){
+  document.getElementById('sQueued').textContent=queue.length;
+  document.getElementById('sChecked').textContent=checked;
+  document.getElementById('sFound').textContent=found;
+  document.getElementById('queueInfo').textContent="queue "+queue.length+" • checked "+checked+" • failed "+failed.length;
+  let now=Date.now(), dt=(now-lastCheckedTime)/1000;
+  if(dt>=1){ let sp=Math.round((checked-lastCheckedMark)/dt); document.getElementById('speedInfo').textContent=sp+"/s"; lastCheckedMark=checked; lastCheckedTime=now; }
+  let card=document.getElementById('fundedCard');
+  if(found>0){ card.classList.remove('off'); card.classList.add('on'); }
+  else { card.classList.add('off'); card.classList.remove('on'); }
+  if(fundedView) card.classList.add('active'); else card.classList.remove('active');
+  document.getElementById('fundedCount').textContent=fundedList.length;
+}
+function setUpstashStatus(ok){
+  upstashOk=ok;
+  let el=document.getElementById('upstashStatus');
+  if(!el) return;
+  el.textContent = ok ? "UPSTASH: ● CONNECTED" : "UPSTASH: ○ LOCAL (IndexedDB only)";
+  el.className = "upstash " + (ok ? "on" : "");
+}
+function fetchWithRace(url, ms){
+  return Promise.race([ fetch(url), new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), ms)) ]);
+}
+async function fetchOneMempool(addr){
+  try{
+    const r = await fetchWithRace('https://mempool.space/api/address/' + addr, 8000);
+    if(!r.ok) throw new Error('bad');
+    const j = await r.json();
+    const sats = j.chain_stats.funded_txo_sum - j.chain_stats.spent_txo_sum;
+    return { balance: sats, btc: sats/1e8, txs: j.chain_stats.tx_count, src: 'mempool' };
+  }catch(e){ return null; }
+}
+async function fetchBulk(addrs){
+  try{
+    const r = await fetchWithRace("https://blockchain.info/multiaddr?active="+addrs.join("|")+"&n=0", 10000);
+    if(r.ok){
+      const j = await r.json();
+      let map=new Map();
+      (j.addresses||[]).forEach(a=>map.set(a.address,{balance:a.final_balance,btc:a.final_balance/1e8,txs:a.n_tx,src:'blockchain.info'}));
+      addrs.forEach(a=>{ if(!map.has(a)) map.set(a,{balance:0,btc:0,txs:0,src:'blockchain.info'}); });
+      return map;
+    }
+  }catch(e){}
+  return null;
+}
+// ================= UPSTASH LINK =================
+// المتصفح -> /api/* -> Upstash (التوكن يبقى في السيرفر فقط، ماشي في HTML)
+// إذا /api ماشي موجود (فتحت HTML وحده)، الدوال تفشل بهدوء والمنصة تكمل بـ IndexedDB
+let upstashQueue=[], upstashSending=false;
+async function upstashPost(path, body){
+  // ✅ نبعثو غير إذا السيرفر موجود، وما نبلوكيوش الفحص إذا فشل
+  try{
+    let r = await fetch(path, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(body)
+    });
+    if(r.ok) setUpstashStatus(true);
+    return r.ok;
+  }catch(e){ return false; }
+}
+async function saveKeyToUpstash(it){
+  if(!upstashOk && upstashQueue.length>20) return; // إذا Upstash ماشي موجود، ما نكدسوش الطابور
+  // ✅ نبعثو المفتاح فقط، بلا ما نستنى الرد (fire-and-forget) باش ما نبطئوش الفحص
+  upstashPost("/api/save-key", it);
+}
+async function saveFundedToUpstash(it){
+  // ✅ الممول مهم، نعاودو 2 مرات إذا فشل
+  let ok = await upstashPost("/api/save-funded", it);
+  if(!ok) setTimeout(()=>upstashPost("/api/save-funded", it), 2000);
+}
+async function loadFundedFromUpstash(){
+  try{
+    let r = await fetch("/api/get-funded");
+    if(!r.ok){ setUpstashStatus(false); return; }
+    let j = await r.json();
+    let list = j.funded || [];
+    if(list.length>0) setUpstashStatus(true);
+    list.forEach(f=>{
+      if(!fundedList.find(x=>x.address===f.address)){
+        fundedList.push(f);
+      }
+    });
+    if(fundedList.length>0){
+      found = fundedList.length;
+      renderFunded(); updQ();
+    }
+  }catch(e){ setUpstashStatus(false); }
+}
+async function checkUpstash(){
+  try{
+    let r = await fetch("/api/stats");
+    if(r.ok){ setUpstashStatus(true); return; }
+    setUpstashStatus(false);
+  }catch(e){ setUpstashStatus(false); }
+}
+// ================= END UPSTASH LINK =================
+async function verifySystem(){
+  let panel=document.getElementById('verifyPanel');
+  panel.classList.add('show');
+  let list=document.getElementById('verifyList');
+  list.innerHTML="⏳ جاري الفحص من mempool...";
+  const tests=[
+    {name:"Satoshi", addr:"1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa", expect:">50 BTC", min:50},
+    {name:"Bitcoin Eater", addr:"1BitcoinEaterAddressDontSendf59kuE", expect:">10 BTC", min:10},
+    {name:"Burn (empty)", addr:"1111111111111111111114oLvT2", expect:"0 BTC", min:0},
+  ];
+  let html="";
+  for(let t of tests){
+    let b2=null;
+    try{ let r=await fetchWithRace("https://mempool.space/api/address/"+t.addr,8000); if(r.ok){ let j=await r.json(); b2=j.chain_stats.funded_txo_sum-j.chain_stats.spent_txo_sum; } }catch(e){}
+    let btc = b2!==null ? (b2/1e8).toFixed(8)+" BTC" : "ERR";
+    let ok = b2!==null && (t.min===0 ? b2===0 : (b2/1e8)>=t.min);
+    html+="<div style='border-bottom:1px solid #222;padding:6px 0'>"
+      +"<b>"+t.name+"</b><br>"
+      +"<span style='color:#8b949e'>"+t.addr+"</span><br>"
+      +"mempool: <b>"+btc+"</b> | expected: "+t.expect+" → "
+      +(ok ? "<b style='color:#3fb950'>✅ VERIFIED - حقيقي من البلوكشين</b>" : "<b style='color:#da3633'>⚠️ ERR - عاود بعد 10s</b>")
+      +"</div>";
+  }
+  html+="<div style='color:#6a737d;margin-top:6px'>blockchain.info/q محظور في المعاينة (CORS)، لهذا نتحققو بـ mempool فقط.</div>";
+  list.innerHTML=html;
+}
+async function bulkWorker(){
+  if(active>0) return;
+  active=1;
+  while(queue.length>0){
+    let batch=queue.splice(0,100);
+    let addrs=batch.map(j=>j.item.address);
+    let map=await fetchBulk(addrs);
+    if(map){
+      for(let job of batch){
+        let bal=map.get(job.item.address);
+        checked++;
+        if(bal){
+          if(bal.balance>0){
+            let confirm=await fetchOneMempool(job.item.address);
+            if(confirm && confirm.balance===bal.balance){
+              bal={...bal, src:'blockchain.info + mempool ✓'};
+            } else if(confirm && confirm.balance!==bal.balance){
+              bal={...confirm, src:'mempool (tie-break)'};
+            } else {
+              bal={...bal, src:'blockchain.info (unconfirmed)'};
+            }
+          }
+          job.item.balance=bal.balance; job.item.txs=bal.txs; job.item.src=bal.src;
+          let el=job.div.querySelector('.bal');
+          if(el) el.textContent=bal.balance+" sats • "+bal.btc+" BTC • "+bal.txs+" tx • "+bal.src;
+          if(bal.balance>0){
+            found++;
+            job.div.classList.add('hit');
+            if(!fundedList.find(f=>f.address===job.item.address)){
+              fundedList.push({...job.item});
+              saveFundedToUpstash({...job.item}); // ✅ حفظ الممول في Upstash
+            }
+            renderFunded();
+          }
+        }
+      }
+      updQ();
+    } else {
+      for(let job of batch){
+        let el=job.div.querySelector('.bal');
+        if(el) el.textContent="bulk retry • 2s";
+      }
+      await new Promise(r=>setTimeout(r,2000));
+      queue.unshift(...batch);
+      updQ();
+    }
+    await new Promise(r=>setTimeout(r,500));
+    if(queue.length===0) break;
+  }
+  active=0; updQ();
+}
+function processQueue(){ bulkWorker(); }
+function flushBatchNow(){ processQueue(); }
+function retryFailed(){ processQueue(); }
+function toggleFunded(){
+  if(found===0 && fundedList.length===0) return;
+  fundedView=!fundedView;
+  let p=document.getElementById('fundedPanel');
+  let logEl=document.getElementById('log');
+  if(fundedView){
+    p.classList.add('show');
+    document.getElementById('viewMode').textContent="FUNDED ONLY • "+fundedList.length;
+    renderFunded();
+    [...logEl.children].forEach(el=>{ el.style.display=el.classList.contains('hit')?'':'none'; });
+  } else {
+    p.classList.remove('show');
+    document.getElementById('viewMode').textContent="ALL";
+    [...logEl.children].forEach(el=>el.style.display='');
+  }
+  updQ();
+}
+function renderFunded(){
+  let el=document.getElementById('fundedList');
+  if(fundedList.length===0){ el.innerHTML="<div style='color:#6a737d'>—</div>"; return; }
+  el.innerHTML=fundedList.map((f,i)=>{
+    return "<div class='fitem'>"
+      +"<b>#"+(i+1)+" • "+(f.balance??0)+" sats • "+((f.balance||0)/1e8)+" BTC • "+(f.txs??"?")+" tx • "+(f.src||"")+"</b><br>"
+      +"<span style='color:#e3b341'>"+f.privHex+"</span><br>"
+      +"<span style='color:#2fbc8a'>"+f.address+"</span><br>"
+      +"<span style='color:#bc8cff'>"+f.wif+"</span><br>"
+      +"<button class='mini' onclick=\"navigator.clipboard.writeText('"+f.wif+"')\">COPY WIF</button> "
+      +"<button class='mini' onclick=\"navigator.clipboard.writeText('"+f.privHex+"')\">COPY PRIV</button> "
+      +"<button class='mini' onclick=\"showInLog('"+f.address+"')\">SHOW IN LOG</button>"
+      +"</div>";
+  }).join('');
+}
+function showInLog(addr){
+  if(fundedView) toggleFunded();
+  let logEl=document.getElementById('log');
+  [...logEl.children].forEach(el=>el.classList.remove('sel'));
+  let target=[...logEl.children].find(el=>el.textContent.includes(addr));
+  if(target){
+    target.classList.add('sel');
+    target.scrollIntoView({behavior:'smooth',block:'center'});
+    syncSlider();
+    let item=allLogs.find(l=>l.address===addr);
+    if(item) document.getElementById('lastCard').innerHTML="<span class='p'>"+item.privHex+"</span><br><span class='a'>"+item.address+"</span><br><span class='w'>"+item.wif+"</span><br><span class='b'>"+(item.balance??0)+" sats • "+(item.txs??"?")+" tx • "+(item.src||"")+"</span>";
+  }
+}
+function exportFunded(){
+  if(fundedList.length===0) return;
+  let t=fundedList.map((f,i)=>"#"+(i+1)+"\nPRIV: "+f.privHex+"\nADDR: "+f.address+"\nWIF: "+f.wif+"\nBAL: "+f.balance+" sats • "+(f.balance/1e8)+" BTC • "+f.txs+" tx\n---").join("\n");
+  let b=new Blob([t],{type:"text/plain"}), a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="funded.txt"; a.click();
+}
+let sliderSyncing=false;
+function logSliderMove(v){
+  let logEl=document.getElementById('log');
+  let max=logEl.scrollHeight-logEl.clientHeight;
+  if(max<=0) return;
+  sliderSyncing=true;
+  logEl.scrollTop=(v/1000)*max;
+  updatePosLabel(v/10);
+  setTimeout(()=>sliderSyncing=false,50);
+}
+function logToTop(){ let el=document.getElementById('log'); el.scrollTop=0; syncSlider(); }
+function logToBottom(){ let el=document.getElementById('log'); el.scrollTop=el.scrollHeight; syncSlider(); }
+function updatePosLabel(pct){
+  let lbl=document.getElementById('logPos');
+  if(!lbl) return;
+  if(pct<=2) lbl.textContent="TOP";
+  else if(pct>=98) lbl.textContent="BTM";
+  else lbl.textContent=Math.round(pct)+"%";
+}
+function syncSlider(){
+  if(sliderSyncing) return;
+  let logEl=document.getElementById('log');
+  let max=logEl.scrollHeight-logEl.clientHeight;
+  if(max<=0){ document.getElementById('logSlider').value=0; updatePosLabel(0); return; }
+  let pct=(logEl.scrollTop/max)*1000;
+  document.getElementById('logSlider').value=Math.round(pct);
+  updatePosLabel(pct/10);
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('log').addEventListener('scroll',syncSlider,{passive:true});
+  checkUpstash();
+  loadFundedFromUpstash();
+});
+let db, running=false, count=0, steps=0, allLogs=[], runId=0, curPriv=0n, curPoint=null, pending=[];
+let openReq=indexedDB.open("BTC_V30_1_FINAL_UPSTASH",1);
+openReq.onupgradeneeded=e=>{db=e.target.result; if(!db.objectStoreNames.contains("keys")) db.createObjectStore("keys",{keyPath:"address"});};
+openReq.onsuccess=e=>{db=e.target.result;};
+function updateSlider(){
+  let b=parseInt(document.getElementById('bitsSlider').value);
+  document.getElementById('rangeVal').textContent=b;
+  document.getElementById('rangeHex').textContent="1 → 2^"+b;
+}
+updateSlider();
+function startKangaroo(){
+  if(running) return;
+  if(typeof CryptoJS==='undefined') return;
+  running=true; runId++;
+  loadFundedFromUpstash();
+  let rid=runId, bits=parseInt(document.getElementById('bitsSlider').value), max=(2n**BigInt(bits))-1n;
+  let arr=new Uint8Array(32); crypto.getRandomValues(arr);
+  curPriv=BigInt('0x'+bytesToHex(arr))%max; if(curPriv===0n) curPriv=1n;
+  curPoint=mulP(curPriv,G);
+  document.getElementById('btnStart').textContent="RUNNING";
+  document.getElementById('status').textContent="running • 2^"+bits;
+  kangarooLoop(bits,max,rid);
+}
+async function kangarooLoop(bits,max,rid){
+  while(running&&rid===runId){
+    for(let i=0;i<100;i++){
+      if(!running||rid!==runId) break;
+      let jb=Math.floor(Math.random()*Math.min(bits,20)), jump=2n**BigInt(jb), dir=Math.random()>0.5?1n:-1n;
+      let np=curPriv+dir*jump;
+      if(np<=0n) np+=(2n**BigInt(bits));
+      if(np>max) np%=max; if(np===0n) np=1n;
+      let jp=mulP(jump,G), npt=(dir===1n)?addP(curPoint,jp):addP(curPoint,{x:jp.x,y:mod(-jp.y,P)});
+      let myPriv=BigInt(np.toString()), myPt={x:npt.x,y:npt.y}, myStep=steps+1;
+      curPriv=myPriv; curPoint=myPt;
+      let d=keyFromPoint(myPriv,myPt);
+      if(!wifOk(d)) continue;
+      steps=myStep; count++;
+      let it={...d,balance:null,time:Date.now()};
+      allLogs.push(it); pending.push({step:myStep,item:it});
+      if(db){let tx=db.transaction("keys","readwrite"); tx.objectStore("keys").put(it);}
+      saveKeyToUpstash(it); // ✅ حفظ كل مفتاح في Upstash (fire-and-forget)
+    }
+    flushUI();
+    await new Promise(r=>setTimeout(r,5));
+  }
+}
+function flushUI(){
+  let logEl=document.getElementById('log');
+  if(pending.length===0) return;
+  let frag=document.createDocumentFragment();
+  for(let p of pending){
+    let div=document.createElement('div'); div.className='it';
+    div.dataset.addr=p.item.address;
+    div.innerHTML="<b>#"+p.step+"</b><br><span class='p'>"+p.item.privHex+"</span><br><span class='a'>"+p.item.address+"</span><br><span class='w'>"+p.item.wif+"</span><br><span class='b bal'>queued</span>";
+    div.onclick=()=>{
+      [...logEl.children].forEach(e=>e.classList.remove('sel'));
+      div.classList.add('sel');
+      document.getElementById('lastCard').innerHTML="<span class='p'>"+p.item.privHex+"</span><br><span class='a'>"+p.item.address+"</span><br><span class='w'>"+p.item.wif+"</span><br><span class='b'>"+(p.item.balance??"queued")+"</span>";
+    };
+    frag.appendChild(div); p.div=div;
+    queue.push({div,item:p.item,step:p.step});
+  }
+  logEl.appendChild(frag);
+  if(fundedView){
+    [...logEl.children].forEach(el=>{ el.style.display = el.classList.contains('hit') ? '' : 'none'; });
+  }
+  let near=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<200;
+  if(near && !fundedView){ logEl.scrollTop=logEl.scrollHeight; syncSlider(); }
+  processQueue(); pending=[];
+  document.getElementById('sSteps').textContent=steps;
+  document.getElementById('sSaved').textContent=count;
+  document.getElementById('logCount').textContent=allLogs.length;
+  if(allLogs.length>0){
+    let l=allLogs[allLogs.length-1];
+    if(selectedStep===-1) document.getElementById('lastCard').innerHTML="<span class='p'>"+l.privHex+"</span><br><span class='a'>"+l.address+"</span><br><span class='w'>"+l.wif+"</span>";
+    document.getElementById('status').textContent="running • "+steps+" • queued "+queue.length;
+  }
+  updQ();
+}
+function stopKangaroo(){running=false; runId++; document.getElementById('btnStart').textContent="START"; document.getElementById('status').textContent="stopped • queue continues"; processQueue();}
+function searchInBox(){
+  let q=document.getElementById('search').value.trim();
+  let f=allLogs.find(l=>l.address.includes(q)||l.wif.includes(q)||l.privHex.includes(q));
+  document.getElementById('lastCard').innerHTML=f?"<span class='p'>"+f.privHex+"</span><br><span class='a'>"+f.address+"</span><br><span class='w'>"+f.wif+"</span><br><span class='b'>"+(f.balance??"queued")+"</span>":"not found • "+allLogs.length;
+  if(f) showInLog(f.address);
+}
+function exportLog(){
+  let t=allLogs.map(l=>l.privHex+" | "+l.address+" | "+l.wif+" | "+(l.balance??"")).join("\n");
+  let b=new Blob([t],{type:"text/plain"}), a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="kangaroo.txt"; a.click();
+}
+</script>
+</body>
+</html>
