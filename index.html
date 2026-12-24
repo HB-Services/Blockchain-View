@@ -438,7 +438,6 @@ async function kangarooLoop(bits,max,rid){
       let it={...d,balance:null,time:Date.now()};
       allLogs.push(it); pending.push({step:myStep,item:it});
       if(db){let tx=db.transaction("keys","readwrite"); tx.objectStore("keys").put(it);}
-      saveKeyToUpstash(it);
     }
     flushUI();
     await new Promise(r=>setTimeout(r,5));
